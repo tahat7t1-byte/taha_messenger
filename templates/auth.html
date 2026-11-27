@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ 'ثبت‌نام' if mode == 'register' else 'ورود' }} | taha</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="auth-page">
+<main class="auth-card">
+  <div class="logo">t</div><h1>taha</h1>
+  <p class="muted">{{ 'حساب جدید بساز' if mode == 'register' else 'خوش برگشتی' }}</p>
+  {% with messages = get_flashed_messages() %}{% for msg in messages %}<div class="alert">{{ msg }}</div>{% endfor %}{% endwith %}
+  <form method="post">
+    <label>نام کاربری</label><input name="username" minlength="3" maxlength="20" pattern="[A-Za-z0-9_]+" autocomplete="username" required placeholder="مثلاً taha_01">
+    <label>رمز عبور</label><input type="password" name="password" minlength="8" autocomplete="{{ 'new-password' if mode == 'register' else 'current-password' }}" required placeholder="حداقل ۸ کاراکتر">
+    <button class="btn primary full" type="submit">{{ 'ساخت حساب' if mode == 'register' else 'ورود به taha' }}</button>
+  </form>
+  <p class="auth-switch">{% if mode == 'register' %}حساب داری؟ <a href="{{ url_for('login') }}">وارد شو</a>{% else %}حساب نداری؟ <a href="{{ url_for('register') }}">ثبت‌نام کن</a>{% endif %}</p>
+  <small>نسخه آموزشی و خصوصی</small>
+</main>
+</body></html>

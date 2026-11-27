@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="csrf-token" content="{{ csrf_token }}">
+<title>taha | پیام‌رسان</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+<script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar" id="sidebar">
+    <div class="side-head">
+      <div class="brand"><div class="logo">t</div><div><b>taha</b><small>پیام‌رسان شخصی</small></div></div>
+      <button class="icon-btn" id="newChatBtn" title="گفت‌وگوی جدید">＋</button>
+    </div>
+    <div class="profile-strip"><div class="avatar">{{ username[0]|upper }}</div><div class="profile-name"><b>{{ username }}</b><small><i class="online-dot"></i> آنلاین</small></div><form method="post" action="{{ url_for('logout') }}"><input type="hidden" name="csrf" value="{{ csrf_token }}"><button class="icon-btn" title="خروج">⇥</button></form></div>
+    <div class="side-search"><span>⌕</span><input id="chatSearch" placeholder="جست‌وجوی گفت‌وگو"></div>
+    <div class="section-label">گفت‌وگوها <span id="chatCount">۰</span></div>
+    <div id="conversationList" class="conversation-list"><div class="loading">در حال دریافت گفت‌وگوها...</div></div>
+    <div class="side-footer">taha messenger <span>v1.0</span></div>
+  </aside>
+
+  <main class="main-panel">
+    <section class="welcome" id="welcome">
+      <div class="welcome-art"><div class="bubble bubble-a">سلام!</div><div class="bubble bubble-b">👋</div><div class="big-logo">t</div></div>
+      <h1>به taha خوش اومدی</h1><p>یک گفت‌وگو انتخاب کن یا گفت‌وگوی تازه‌ای بساز.</p>
+      <button class="btn primary" id="welcomeNew">شروع گفت‌وگوی جدید <span>＋</span></button>
+    </section>
+    <section class="chat-view" id="chatView" hidden>
+      <header class="chat-header">
+        <button class="icon-btn mobile-back" id="backBtn">→</button>
+        <div class="avatar" id="chatAvatar">T</div>
+        <div class="chat-title"><b id="chatTitle">گفت‌وگو</b><small id="chatSubtitle">پیام‌رسان taha</small></div>
+        <div class="header-actions"><button class="icon-btn" id="notifyBtn" title="فعال‌کردن اعلان‌ها">♧</button><button class="icon-btn" id="refreshBtn" title="تازه‌سازی">↻</button></div>
+      </header>
+      <div class="messages-area" id="messagesArea"><div class="date-divider"><span>شروع گفت‌وگو</span></div></div>
+      <div class="typing-line" id="typingLine"></div>
+      <form class="composer" id="messageForm">
+        <label class="attach-btn" title="پیوست فایل">＋<input type="file" id="fileInput" hidden></label>
+        <textarea id="messageInput" rows="1" maxlength="4000" placeholder="پیامت رو بنویس..." autocomplete="off"></textarea>
+        <button class="send-btn" type="submit" aria-label="ارسال">➤</button>
+      </form>
+      <div class="composer-hint"><span>Enter برای ارسال · Shift + Enter برای خط جدید</span><span id="connectionState">در حال اتصال...</span></div>
+    </section>
+  </main>
+</div>
+
+<div class="modal-backdrop" id="modalBackdrop" hidden>
+  <section class="modal">
+    <button class="modal-close" id="closeModal">×</button>
+    <h2>گفت‌وگوی جدید</h2>
+    <p class="muted">با نام کاربری، یک چت خصوصی بساز یا یک گروه جدید ایجاد کن.</p>
+    <div class="tabs"><button class="tab active" data-tab="direct">چت خصوصی</button><button class="tab" data-tab="group">گروه جدید</button></div>
+    <div id="directPane" class="modal-pane">
+      <label>نام کاربری مخاطب</label><input id="targetUsername" placeholder="نام کاربری را وارد کن">
+      <div id="userSuggestions" class="suggestions"></div>
+      <button class="btn primary full" id="createDirect">ایجاد گفت‌وگو</button>
+    </div>
+    <div id="groupPane" class="modal-pane" hidden>
+      <label>نام گروه</label><input id="groupTitle" maxlength="50" placeholder="مثلاً دوستان">
+      <label>اعضای گروه (نام کاربری‌ها را با ویرگول جدا کن)</label><input id="groupMembers" placeholder="ali, sara, reza">
+      <button class="btn primary full" id="createGroup">ساخت گروه</button>
+    </div>
+    <div id="modalError" class="modal-error"></div>
+  </section>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+window.TAHA_CONFIG = {csrf: {{ csrf_token|tojson }}, username: {{ username|tojson }}};
+</script>
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+</body></html>
